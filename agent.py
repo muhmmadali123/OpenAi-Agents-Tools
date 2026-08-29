@@ -13,21 +13,25 @@ from agents import (
     set_tracing_disabled,
 )
 
+# Disable tracing and load environment variables
 set_tracing_disabled(True)
 from dotenv import load_dotenv
 
 load_dotenv()
 
+# Create Groq API client
 groq_client = AsyncOpenAI(
     api_key=os.environ["GROQ_API_KEY"],
     base_url="https://api.groq.com/openai/v1",
 )
 
+# Configure the Groq AI model
 groq_model = OpenAIChatCompletionsModel(
     model="openai/gpt-oss-20b",
     openai_client=groq_client,
 )
 
+# Weather tool to get the current weather of a city
 @function_tool
 def get_weather(city: str) -> str:
     """Get the current weather for a city."""
@@ -50,6 +54,7 @@ def get_weather(city: str) -> str:
         return f"Could not get weather for {city}: {e}"
 
 
+# News tool to get recent headlines about a topic
 @function_tool
 def get_news(topic: str) -> str:
     """Get recent news headlines about a topic."""
@@ -86,6 +91,7 @@ def get_news(topic: str) -> str:
         return f"Could not get news for {topic}: {e}"
 
 
+# Create the AI agent and provide the available tools
 agent = Agent(
     name="News and Weather Assistant",
     instructions=(
@@ -99,6 +105,7 @@ agent = Agent(
 )
 
 
+# Main function to take user input and run the agent
 async def main():
     print("===================================")
     print("   News & Weather AI Agent")
@@ -117,5 +124,6 @@ async def main():
         print()
 
 
+# Start the application
 if __name__ == "__main__":
     asyncio.run(main())
